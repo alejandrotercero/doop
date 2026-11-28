@@ -14,6 +14,8 @@ export const stage = {
   hintShape: 'Drag to draw · Shift for a square · Esc to cancel',
   finishPath: 'Finish path',
   newFrame: 'New frame',
+  /* a page whose frames are on their way from the room */
+  pageLoading: 'Loading page…',
 
   /* drawing, path editing, moving and resizing */
   textInputLabel: 'Text to add to canvas',
@@ -67,8 +69,9 @@ export const stage = {
   copySelector: 'Copy selector',
   copyLink: 'Copy link',
   copyLinkToElement: 'Copy link to element',
-  moveUp: 'Move up',
-  moveDown: 'Move down',
+  linkCopied: 'Link copied',
+  copyPasteAs: 'Copy/Paste as',
+  moveToPage: 'Move to page',
   deleteElement: 'Delete element',
   deleteFrame: 'Delete frame',
   copyFrames: 'Copy {count} frames',

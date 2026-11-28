@@ -1,0 +1,1 @@
+ALTER TABLE "instance_settings" ADD COLUMN IF NOT EXISTS "invite_only_signup" boolean DEFAULT false NOT NULL;

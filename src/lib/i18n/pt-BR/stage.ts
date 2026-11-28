@@ -14,6 +14,7 @@ export const stage: Catalog['stage'] = {
   hintShape: 'Arraste para desenhar · Shift para um quadrado · Esc para cancelar',
   finishPath: 'Concluir caminho',
   newFrame: 'Novo frame',
+  pageLoading: 'Carregando página…',
 
   /* drawing, path editing, moving and resizing */
   textInputLabel: 'Texto a adicionar ao canvas',
@@ -67,8 +68,9 @@ export const stage: Catalog['stage'] = {
   copySelector: 'Copiar seletor',
   copyLink: 'Copiar link',
   copyLinkToElement: 'Copiar link do elemento',
-  moveUp: 'Mover para cima',
-  moveDown: 'Mover para baixo',
+  linkCopied: 'Link copiado',
+  copyPasteAs: 'Copiar/colar como',
+  moveToPage: 'Mover para a página',
   deleteElement: 'Excluir elemento',
   deleteFrame: 'Excluir frame',
   copyFrames: 'Copiar {count} frames',

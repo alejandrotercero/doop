@@ -15,7 +15,7 @@
  * use; the server re-checks everything it is sent.
  */
 
-import { isReasoningEffort, type ReasoningEffort } from './modelMenu'
+import { isReasoningEffort, type ReasoningEffort } from './modelMenu.ts'
 
 export const CUSTOM_PROVIDER_PREFIX = 'custom:'
 
