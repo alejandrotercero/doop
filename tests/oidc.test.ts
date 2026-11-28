@@ -47,6 +47,7 @@ describe('GET /api/oidc-config', () => {
       appleNative: false,
       emailPasswordSignup: true,
       ssoAutoRedirect: false,
+      inviteOnlySignup: false,
     })
   })
 
@@ -63,6 +64,7 @@ describe('GET /api/oidc-config', () => {
       appleNative: false,
       emailPasswordSignup: true,
       ssoAutoRedirect: false,
+      inviteOnlySignup: false,
     })
     expect(body).not.toContain('test-secret')
   })

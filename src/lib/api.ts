@@ -1038,6 +1038,9 @@ export interface AdminInstanceSettings {
   workspaces: { id: string; name: string; memberCount: number }[]
   /** has an admin signed in through SSO yet? (the auto-redirect guard) */
   ssoAdminSignedIn: boolean
+  /** can a workspace invite reach an address with no account yet? (no in
+   *  production without SMTP, so invite-only sign-up lets nobody new in) */
+  invitesReachNewAddresses: boolean
 }
 
 /** Instance-admin surface. Every route 404s for non-admins, so a failure here

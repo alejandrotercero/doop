@@ -9,7 +9,7 @@ import * as authSchema from './db/auth-schema.ts'
 import { store } from './store.ts'
 import * as demo from './demo.ts'
 import { mailerConfigured, sendMail } from './mailer.ts'
-import { acceptInvites, joinDefaultWorkspace } from './workspaces.ts'
+import { acceptInvites, hasPendingInvite, joinDefaultWorkspace } from './workspaces.ts'
 import { getInstanceSettings } from './instanceSettings.ts'
 import { purgeUserData } from './accountDeletion.ts'
 import { MCP_REFRESH_TOKEN_TTL_S } from './mcpTokens.ts'
@@ -359,6 +359,24 @@ function assertSignupDomainAllowed(email: string): void {
   })
 }
 
+/**
+ * Invite-only sign-up (Admin → Sign-in), enforced beside the domain allowlist
+ * where every sign-up path converges, so no provider walks around it. An
+ * address passes with a pending workspace invite, or when it is listed in
+ * ADMIN_EMAILS, so turning this on can never lock the operator out. The
+ * message starts like the allowlist's on purpose: the OAuth callbacks relay
+ * it as ?error= and AuthPage.tsx recognises it by those first words
+ * (SIGNUP_RESTRICTED_PREFIX), so keep them stable and free of underscores.
+ */
+async function assertSignupInvited(email: string): Promise<void> {
+  if (!getInstanceSettings().inviteOnlySignup) return
+  if (ADMIN_EMAILS.includes(email.toLowerCase())) return
+  if (await hasPendingInvite(email)) return
+  throw new APIError('BAD_REQUEST', {
+    message: 'Sign up is restricted to invited email addresses. Ask a workspace admin to invite you.',
+  })
+}
+
 function buildAuth() {
   const oidc = loadOidcConfig()
   const google = loadGoogleConfig()
@@ -485,6 +503,7 @@ function buildAuth() {
         create: {
           before: async (user) => {
             assertSignupDomainAllowed(user.email)
+            await assertSignupInvited(user.email)
           },
           after: async (user) => {
             const first = (user.name || 'Your').split(/\s+/)[0]

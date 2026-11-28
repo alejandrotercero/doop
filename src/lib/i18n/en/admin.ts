@@ -83,6 +83,11 @@ export const admin = {
   defaultWorkspace: 'Default workspace',
   defaultWorkspaceHint: 'Every new account joins this workspace as a member.',
   defaultWorkspaceNone: 'None',
+  inviteOnlySignup: 'Invite only',
+  inviteOnlySignupHint:
+    'Only addresses invited to a workspace can create an account, through any sign-in method. ADMIN_EMAILS can always sign up; existing accounts are not affected.',
+  inviteOnlyNoMailer:
+    'Email is not set up, so invites cannot reach addresses without an account: with this on, nobody new can sign up.',
   workspaceMembers: { one: '{count} member', other: '{count} members' },
   refusalSsoNotConfigured: 'SSO is not configured on this instance.',
   refusalSsoNoAdmin: 'No admin has signed in through SSO yet.',

@@ -12,7 +12,8 @@ import {
 } from '../shared/instanceSettings.ts'
 
 /**
- * The instance's sign-in policy: who may create an account, whether the
+ * The instance's sign-in policy: who may create an account (anyone, or only
+ * invited addresses), whether the
  * sign-in page goes straight to SSO, and which workspace newcomers join.
  * One row, read into memory at boot (the sign-in page and every signup ask
  * for it) and written through on each change by an instance admin.
@@ -29,6 +30,7 @@ export async function hydrateInstanceSettings(): Promise<void> {
         emailPasswordSignup: row.emailPasswordSignup,
         ssoAutoRedirect: row.ssoAutoRedirect,
         defaultWorkspaceId: row.defaultWorkspaceId,
+        inviteOnlySignup: row.inviteOnlySignup,
       }
     : { ...DEFAULT_INSTANCE_SETTINGS }
 }
@@ -50,6 +52,7 @@ export function loginPolicy(ssoConfigured: boolean): LoginPolicy {
   return {
     emailPasswordSignup: settings.emailPasswordSignup,
     ssoAutoRedirect: settings.ssoAutoRedirect && ssoConfigured,
+    inviteOnlySignup: settings.inviteOnlySignup,
   }
 }
 

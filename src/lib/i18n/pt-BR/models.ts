@@ -206,6 +206,10 @@ export const models: Catalog['models'] = {
   customRemoveHeaders: 'Remover cabeçalhos salvos',
   customTokenParam: 'Campo do limite de saída',
   customTokenParamHint: 'Qual campo da requisição leva o limite de saída. A maioria dos servidores lê max_tokens.',
+  customReasoning: 'Esforço de raciocínio',
+  customReasoningHint:
+    'Enviado como reasoning_effort. Alto é o padrão; Desativado omite o parâmetro para endpoints que o rejeitam.',
+  customReasoningOff: 'Desativado (omitir nas requisições)',
   customEchoReasoning: 'Reenviar o raciocínio',
   customEchoReasoningHint:
     'Para servidores que devolvem reasoning_content e recusam uma chamada de ferramenta sem ele (APIs no estilo DeepSeek e Kimi).',

@@ -67,6 +67,8 @@ export interface ChatCompletionsConfig {
   vision: boolean
   /** true = send earlier turns' reasoning back as `reasoning_content` */
   echoReasoning?: boolean
+  /** optional reasoning budget; omitted when the endpoint has no setting */
+  reasoningEffort?: string
   /** the field the output budget goes in; `max_tokens` when unset */
   tokenParam?: CustomTokenParam
   /** the transport for the request; the global fetch when unset */
@@ -317,6 +319,7 @@ export async function runChatCompletionsTurn(config: ChatCompletionsConfig, req:
       messages: toMessages(req.system, req.messages, config.vision, config.echoReasoning),
       tools: toTools(req.tools),
       tool_choice: 'auto',
+      ...(config.reasoningEffort ? { reasoning_effort: config.reasoningEffort } : {}),
       [config.tokenParam ?? 'max_tokens']: req.maxTokens,
     }),
     ...(req.signal ? { signal: req.signal } : {}),

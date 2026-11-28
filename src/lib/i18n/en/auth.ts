@@ -54,6 +54,7 @@ export const auth = {
   redirectingTo: 'Taking you to {provider}…',
   signInAnotherWay: 'Sign in another way',
   signupDisabled: 'Sign-up with email and password is off on this instance.',
+  inviteOnlyNote: 'Sign-up is by invitation. Use the email address your invite was sent to.',
   browserSignInNotice: 'Finish signing in in your browser — doop signs you in here the moment you come back.',
   verificationSent: 'Verification email sent — check your inbox.',
   resetLinkSent: 'If an account exists for that email, a reset link is on its way.',

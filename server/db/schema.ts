@@ -1091,6 +1091,7 @@ export const instanceSettings = pgTable('instance_settings', {
   emailPasswordSignup: boolean('email_password_signup').notNull().default(true),
   ssoAutoRedirect: boolean('sso_auto_redirect').notNull().default(false),
   defaultWorkspaceId: text('default_workspace_id'),
+  inviteOnlySignup: boolean('invite_only_signup').notNull().default(false),
   updatedAt: bigint('updated_at', { mode: 'number' }).notNull(),
   updatedBy: text('updated_by'),
 })

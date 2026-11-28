@@ -84,6 +84,11 @@ export const admin: Catalog['admin'] = {
   defaultWorkspace: 'Workspace padrão',
   defaultWorkspaceHint: 'Toda nova conta entra neste workspace como membro.',
   defaultWorkspaceNone: 'Nenhum',
+  inviteOnlySignup: 'Somente por convite',
+  inviteOnlySignupHint:
+    'Só endereços convidados para um workspace podem criar conta, por qualquer método de entrada. ADMIN_EMAILS sempre podem se cadastrar; contas existentes não são afetadas.',
+  inviteOnlyNoMailer:
+    'O e-mail não está configurado, então convites não alcançam endereços sem conta: com isto ligado, ninguém novo consegue se cadastrar.',
   workspaceMembers: { one: '{count} membro', other: '{count} membros' },
   refusalSsoNotConfigured: 'O SSO não está configurado nesta instância.',
   refusalSsoNoAdmin: 'Nenhum admin entrou pelo SSO ainda.',

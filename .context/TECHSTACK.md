@@ -1081,7 +1081,11 @@ data-doop-webfonts>` for the roster families the frame names and does not load i
   provider (`AuthPage` starts the round trip on mount; never after a provider error, under
   `?manual=1`, or in the desktop shell), and a default workspace every new account joins as a member
   (`joinDefaultWorkspace`, in the user-create hook, or on verification when SMTP is on, like
-  invites). One row in `instance_settings` (migration 0050), read into memory at boot;
+  invites), and whether sign-up is invite-only (`inviteOnlySignup`, migration 0060:
+  `assertSignupInvited` in the user-create hook beside the domain allowlist, so every provider is
+  covered; an address passes with a pending workspace invite (`hasPendingInvite`) or when listed in
+  `ADMIN_EMAILS`; production without SMTP cannot invite unknown addresses, so it then admits nobody
+  new, which Admin → Sign-in says). One row in `instance_settings` (migration 0050), read into memory at boot;
   `GET /api/oidc-config` adds the public half as `emailPasswordSignup` / `ssoAutoRedirect`;
   `GET`/`PATCH /api/admin/instance-settings` edit it (409 with a `refusal`). Auto-redirect is
   refused until an admin has signed in through SSO, so a provider nobody has proven cannot lock the

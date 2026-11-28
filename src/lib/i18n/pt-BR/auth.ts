@@ -52,6 +52,7 @@ export const auth: Catalog['auth'] = {
   redirectingTo: 'Levando você para {provider}…',
   signInAnotherWay: 'Entrar de outra forma',
   signupDisabled: 'O cadastro com e-mail e senha está desligado nesta instância.',
+  inviteOnlyNote: 'O cadastro é por convite. Use o endereço de e-mail para o qual o convite foi enviado.',
   browserSignInNotice: 'Conclua o acesso no navegador — o doop conecta você aqui assim que você voltar.',
   verificationSent: 'E-mail de verificação enviado — confira sua caixa de entrada.',
   resetLinkSent: 'Se existir uma conta com esse e-mail, um link de redefinição já está a caminho.',

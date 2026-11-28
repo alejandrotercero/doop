@@ -15,18 +15,25 @@ export interface InstanceSettings {
   ssoAutoRedirect: boolean
   /** The workspace every new account joins as a member, or null. */
   defaultWorkspaceId: string | null
+  /** Only addresses with a pending workspace invite (or listed in
+   *  ADMIN_EMAILS) may create an account, by any sign-up path: email and
+   *  password, Google, Microsoft, Apple or SSO. Existing accounts are
+   *  unaffected. */
+  inviteOnlySignup: boolean
 }
 
 export const DEFAULT_INSTANCE_SETTINGS: InstanceSettings = {
   emailPasswordSignup: true,
   ssoAutoRedirect: false,
   defaultWorkspaceId: null,
+  inviteOnlySignup: false,
 }
 
 /** What the sign-in page needs from the settings: the public half. */
 export interface LoginPolicy {
   emailPasswordSignup: boolean
   ssoAutoRedirect: boolean
+  inviteOnlySignup: boolean
 }
 
 export type InstanceSettingsPatch = Partial<InstanceSettings>
@@ -39,7 +46,7 @@ export function isInstanceSettingsPatch(value: unknown): value is InstanceSettin
   if (!value || typeof value !== 'object') return false
   const patch = value as Record<string, unknown>
   for (const key of Object.keys(patch)) {
-    if (key === 'emailPasswordSignup' || key === 'ssoAutoRedirect') {
+    if (key === 'emailPasswordSignup' || key === 'ssoAutoRedirect' || key === 'inviteOnlySignup') {
       if (typeof patch[key] !== 'boolean') return false
     } else if (key === 'defaultWorkspaceId') {
       if (patch[key] !== null && typeof patch[key] !== 'string') return false

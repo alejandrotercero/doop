@@ -175,6 +175,7 @@ const UNCONFIGURED: OidcClientConfig = {
   apple: false,
   emailPasswordSignup: true,
   ssoAutoRedirect: false,
+  inviteOnlySignup: false,
 }
 
 /* The client bundle is static and shared across self-hosted deploys — it
@@ -549,6 +550,9 @@ export function AuthPage({ initialMode }: { initialMode?: 'signin' | 'signup' } 
           >
             {t('auth.forgotPassword')}
           </Button>
+        )}
+        {mode === 'signup' && oidc.inviteOnlySignup && !notice && !error && (
+          <Callout>{t('auth.inviteOnlyNote')}</Callout>
         )}
         {notice && <Callout>{notice}</Callout>}
         {error && (

@@ -15,9 +15,15 @@
  * use; the server re-checks everything it is sent.
  */
 
+import { isReasoningEffort, type ReasoningEffort } from './modelMenu'
+
 export const CUSTOM_PROVIDER_PREFIX = 'custom:'
 
 export type CustomProviderKind = `custom:${string}`
+
+/** Local `off` value: the request parameter is omitted for the provider. */
+export type CustomReasoningEffort = ReasoningEffort | 'off'
+export const DEFAULT_CUSTOM_REASONING_EFFORT: ReasoningEffort = 'high'
 
 const CUSTOM_KIND = /^custom:[a-z0-9]{8,32}$/
 
@@ -54,6 +60,8 @@ export interface CustomProviderConfig {
   models: CustomModel[]
   /** Chat Completions only; `max_tokens` when unset */
   tokenParam?: CustomTokenParam
+  /** Chat Completions only: `high` when unset; `off` omits the parameter */
+  reasoningEffort?: CustomReasoningEffort
   /** Chat Completions only: send earlier turns' `reasoning_content` back,
    *  which DeepSeek- and Kimi-style servers refuse to run without */
   echoReasoning?: boolean
@@ -164,6 +172,11 @@ export function parseCustomProviderConfig(value: unknown): Parsed<CustomProvider
     models.push(model.value)
   }
   const tokenParam = CUSTOM_TOKEN_PARAMS.find((param) => param === body.tokenParam)
+  const reasoningEffort =
+    body.reasoningEffort === 'off' || isReasoningEffort(body.reasoningEffort) ? body.reasoningEffort : undefined
+  if (apiType === 'openai-chat' && body.reasoningEffort !== undefined && !reasoningEffort) {
+    return fail('Unknown reasoning effort')
+  }
   return {
     ok: true,
     value: {
@@ -171,6 +184,7 @@ export function parseCustomProviderConfig(value: unknown): Parsed<CustomProvider
       apiType,
       baseUrl: baseUrl.value,
       models,
+      ...(apiType === 'openai-chat' && reasoningEffort ? { reasoningEffort } : {}),
       ...(apiType === 'openai-chat' && tokenParam && tokenParam !== 'max_tokens' ? { tokenParam } : {}),
       ...(apiType === 'openai-chat' && body.echoReasoning === true ? { echoReasoning: true } : {}),
     },

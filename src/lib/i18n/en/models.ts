@@ -203,6 +203,10 @@ export const models = {
   customRemoveHeaders: 'Remove saved headers',
   customTokenParam: 'Output limit field',
   customTokenParamHint: 'Which request field carries the output limit. Most servers read max_tokens.',
+  customReasoning: 'Reasoning effort',
+  customReasoningHint:
+    'Sent as reasoning_effort. High is the default; Off omits the parameter for endpoints that reject it.',
+  customReasoningOff: 'Off (omit from requests)',
   customEchoReasoning: 'Send reasoning back',
   customEchoReasoningHint:
     'For servers that return reasoning_content and refuse a tool call without it (DeepSeek- and Kimi-style APIs).',

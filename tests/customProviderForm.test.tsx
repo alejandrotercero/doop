@@ -67,6 +67,7 @@ it('adds a provider with what the form says, the key blank meaning none', async 
     apiType: 'openai-chat',
     baseUrl: 'https://llm.example.com/v1',
     models: [{ id: 'qwen3-coder', vision: false, maxOutputTokens: 8000 }],
+    reasoningEffort: 'high',
     apiKey: '',
   })
   expect(onSaved).toHaveBeenCalledWith(view)
@@ -94,6 +95,7 @@ it('edits without resending the stored key or headers, and lists the endpoint’
       apiType: 'openai-chat',
       baseUrl: 'https://llm.example.com/v1',
       models: [{ id: 'glm-5', vision: true }],
+      reasoningEffort: 'off',
       headerNames: ['X-Tenant'],
       hasKey: true,
     },
@@ -116,6 +118,7 @@ it('edits without resending the stored key or headers, and lists the endpoint’
     apiType: 'openai-chat',
     baseUrl: 'https://llm.example.com/v1',
     models: [{ id: 'glm-5', vision: true }],
+    reasoningEffort: 'off',
   })
 
   await click('Remove key')

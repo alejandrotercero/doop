@@ -111,6 +111,10 @@ async function instanceSettingsView() {
     providers: loginProvidersConfig(),
     workspaces: workspaces.listAll(),
     ssoAdminSignedIn: await ssoAdminSignedIn(),
+    /* can a workspace invite reach an address with no account? Without a
+       mailer in production it cannot, and invite-only sign-up then lets
+       nobody new in; the admin page says so */
+    invitesReachNewAddresses: workspaces.unknownEmailInvitesAllowed(),
   }
 }
 

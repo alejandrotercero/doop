@@ -2,12 +2,15 @@ import { useId, useState } from 'react'
 import { api } from '../lib/api'
 import type { CustomProviderInput, ModelAccounts, ModelAccountStatus } from '../lib/api'
 import { useT } from '../lib/i18n'
+import { REASONING_EFFORT_OPTIONS } from '../../shared/modelMenu'
 import {
+  DEFAULT_CUSTOM_REASONING_EFFORT,
   headersFromText,
   isCustomProviderKind,
   parseCustomProviderConfig,
   type CustomApiType,
   type CustomProviderKind,
+  type CustomReasoningEffort,
   type CustomTokenParam,
 } from '../../shared/customProvider'
 import { Button } from './ui/button'
@@ -73,6 +76,9 @@ export function CustomProviderForm({
   const [headersText, setHeadersText] = useState('')
   const [clearHeaders, setClearHeaders] = useState(false)
   const [tokenParam, setTokenParam] = useState<CustomTokenParam>(stored?.tokenParam ?? 'max_tokens')
+  const [reasoningEffort, setReasoningEffort] = useState<CustomReasoningEffort>(
+    stored?.reasoningEffort ?? DEFAULT_CUSTOM_REASONING_EFFORT,
+  )
   const [echoReasoning, setEchoReasoning] = useState(stored?.echoReasoning ?? false)
   const [discovered, setDiscovered] = useState<string[] | null>(null)
   const [busy, setBusy] = useState<'save' | 'fetch' | 'test' | null>(null)
@@ -97,6 +103,7 @@ export function CustomProviderForm({
         .filter((m) => m.id.trim())
         .map((m) => ({ id: m.id, vision: m.vision, maxOutputTokens: m.maxOutputTokens.trim() || undefined })),
       tokenParam,
+      reasoningEffort,
       echoReasoning,
     })
     if (!config.ok) {
@@ -376,6 +383,24 @@ export function CustomProviderForm({
                     <SelectContent>
                       <SelectItem value="max_tokens">max_tokens</SelectItem>
                       <SelectItem value="max_completion_tokens">max_completion_tokens</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field label={t('models.customReasoning')} labelVariant="form" hint={t('models.customReasoningHint')}>
+                  <Select
+                    value={reasoningEffort}
+                    onValueChange={(next) => setReasoningEffort(next as CustomReasoningEffort)}
+                  >
+                    <SelectTrigger aria-label={t('models.customReasoning')} className="w-full sm:w-[280px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="off">{t('models.customReasoningOff')}</SelectItem>
+                      {REASONING_EFFORT_OPTIONS.map((option) => (
+                        <SelectItem key={option.id} value={option.id}>
+                          {option.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </Field>

@@ -197,6 +197,7 @@ describe('the request', () => {
     expect(body.model).toBe('moonshotai/kimi-k2.6')
     expect(body.max_tokens).toBe(16000)
     expect(body.tool_choice).toBe('auto')
+    expect(body).not.toHaveProperty('reasoning_effort')
   })
 
   it('sends Gemini turns to Google’s OpenAI-compatibility endpoint', async () => {

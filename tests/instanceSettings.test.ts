@@ -15,7 +15,7 @@ let mallory: Client
 
 beforeAll(async () => {
   server = await startServer({
-    ADMIN_EMAILS: 'boss@test.dev',
+    ADMIN_EMAILS: 'boss@test.dev,second-admin@test.dev',
     OIDC_ISSUER: 'https://idp.invalid',
     OIDC_CLIENT_ID: 'test-client',
     OIDC_CLIENT_SECRET: 'test-secret',
@@ -33,6 +33,7 @@ async function policy() {
   return (await (await new Client(server).get('/api/oidc-config')).json()) as {
     emailPasswordSignup: boolean
     ssoAutoRedirect: boolean
+    inviteOnlySignup: boolean
   }
 }
 
@@ -61,7 +62,14 @@ describe('GET/PATCH /api/admin/instance-settings', () => {
 
   it('starts at the defaults, with the providers and the workspaces to pick from', async () => {
     const view = await (await boss.get('/api/admin/instance-settings')).json()
-    expect(view.settings).toEqual({ emailPasswordSignup: true, ssoAutoRedirect: false, defaultWorkspaceId: null })
+    expect(view.settings).toEqual({
+      emailPasswordSignup: true,
+      ssoAutoRedirect: false,
+      defaultWorkspaceId: null,
+      inviteOnlySignup: false,
+    })
+    /* tests run outside production, where an invite may name an address with no account */
+    expect(view.invitesReachNewAddresses).toBe(true)
     expect(view.providers).toMatchObject({ enabled: true, displayName: 'Zitadel' })
     expect(view.ssoAdminSignedIn).toBe(false)
     expect(Array.isArray(view.workspaces)).toBe(true)
@@ -127,6 +135,67 @@ describe('email/password sign-up off', () => {
   it('comes back on', async () => {
     await boss.patch('/api/admin/instance-settings', { emailPasswordSignup: true })
     expect((await policy()).emailPasswordSignup).toBe(true)
+  })
+})
+
+describe('invite-only sign-up', () => {
+  let workspaceId: string
+
+  async function signUp(email: string) {
+    return new Client(server).post('/api/auth/sign-up/email', { email, password: 'password12345', name: 'Someone' })
+  }
+
+  it('turns on, and the sign-in page is told', async () => {
+    const res = await boss.patch('/api/admin/instance-settings', { inviteOnlySignup: true })
+    expect(res.status, await res.text()).toBe(200)
+    expect((await policy()).inviteOnlySignup).toBe(true)
+    workspaceId = (await (await boss.post('/api/workspaces', { name: 'Guests' })).json()).id
+  })
+
+  it('refuses an address nobody invited, and creates no account', async () => {
+    const res = await signUp('stranger@elsewhere.org')
+    expect(res.status).toBe(400)
+    expect((await res.json()).message).toMatch(/^Sign up is restricted to invited email addresses/)
+    expect(await (await boss.post('/api/account-exists', { email: 'stranger@elsewhere.org' })).json()).toEqual({
+      exists: false,
+    })
+  })
+
+  it('lets an invited address in, on any domain, whatever case it is typed in, and into the workspace', async () => {
+    const invite = await boss.post(`/api/workspaces/${workspaceId}/members`, { email: 'guest@client.example' })
+    expect(invite.status, await invite.text()).toBe(200)
+
+    const guest = new Client(server)
+    await guest.signUp('Guest@Client.example', 'Guest')
+    const { workspaces: mine } = (await (await guest.get('/api/workspaces')).json()) as {
+      workspaces: { id: string; role: string }[]
+    }
+    expect(mine.find((ws) => ws.id === workspaceId)?.role).toBe('member')
+  })
+
+  it('stops honouring an invite whose workspace is gone', async () => {
+    const doomed = (await (await boss.post('/api/workspaces', { name: 'Doomed' })).json()).id
+    await boss.post(`/api/workspaces/${doomed}/members`, { email: 'orphan@client.example' })
+    expect((await boss.delete(`/api/workspaces/${doomed}`)).status).toBeLessThan(300)
+    expect((await signUp('orphan@client.example')).status).toBe(400)
+  })
+
+  it('always lets an ADMIN_EMAILS address sign up', async () => {
+    expect((await signUp('second-admin@test.dev')).status).toBe(200)
+  })
+
+  it('leaves existing accounts signing in', async () => {
+    const res = await new Client(server).post('/api/auth/sign-in/email', {
+      email: 'mallory@test.dev',
+      password: 'password12345',
+    })
+    expect(res.status).toBe(200)
+  })
+
+  it('turns off, and anyone may sign up again', async () => {
+    await boss.patch('/api/admin/instance-settings', { inviteOnlySignup: false })
+    expect((await policy()).inviteOnlySignup).toBe(false)
+    expect((await signUp('stranger@elsewhere.org')).status).toBe(200)
   })
 })
 

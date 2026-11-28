@@ -29,6 +29,7 @@ describe('the provider description', () => {
     baseUrl: 'https://llm.acme.example/v1/',
     models: [{ id: 'qwen3-coder', vision: true, maxOutputTokens: '32000' }, { id: 'glm-5' }],
     tokenParam: 'max_completion_tokens',
+    reasoningEffort: 'medium',
     echoReasoning: true,
   }
 
@@ -44,6 +45,7 @@ describe('the provider description', () => {
           { id: 'glm-5', vision: false },
         ],
         tokenParam: 'max_completion_tokens',
+        reasoningEffort: 'medium',
         echoReasoning: true,
       },
     })
@@ -53,9 +55,11 @@ describe('the provider description', () => {
     const parsed = parseCustomProviderConfig({ ...valid, apiType: 'anthropic' })
     expect(parsed.ok && parsed.value).toEqual(expect.not.objectContaining({ tokenParam: expect.anything() }))
     expect(parsed.ok && parsed.value.echoReasoning).toBeUndefined()
+    expect(parsed.ok && parsed.value.reasoningEffort).toBeUndefined()
   })
 
   it.each([
+    [{ ...valid, reasoningEffort: 'ultra' }, 'reasoning effort'],
     [{ ...valid, name: '' }, 'name'],
     [{ ...valid, apiType: 'responses' }, 'API type'],
     [{ ...valid, models: [] }, 'at least one model'],
@@ -205,7 +209,7 @@ describe('a custom provider’s turns', () => {
     seen.length = 0
   })
 
-  it('sends Chat Completions with its headers, its output field and the model’s cap', async () => {
+  it('sends Chat Completions with high reasoning, its headers, its output field and the model’s cap', async () => {
     reply = (_req, res) => json(res, 200, toolCall)
     const run = customTurn(
       {
@@ -226,7 +230,11 @@ describe('a custom provider’s turns', () => {
     const [request] = seen
     expect(request).toMatchObject({ method: 'POST', url: '/v1/chat/completions' })
     expect(request!.headers).toMatchObject({ authorization: 'Bearer sk-acme', 'x-tenant': 'design' })
-    expect(request!.body).toMatchObject({ model: 'qwen3-coder', max_completion_tokens: 4096 })
+    expect(request!.body).toMatchObject({
+      model: 'qwen3-coder',
+      max_completion_tokens: 4096,
+      reasoning_effort: 'high',
+    })
     expect(request!.body).not.toHaveProperty('max_tokens')
     /* the model was said not to see images: the screenshot becomes a note */
     expect(JSON.stringify(request!.body.messages)).toContain(IMAGE_OMITTED_NOTE)
@@ -236,12 +244,13 @@ describe('a custom provider’s turns', () => {
   it('sends no Authorization at all when the endpoint takes no key', async () => {
     reply = (_req, res) => json(res, 200, toolCall)
     const run = customTurn(
-      { config: { name: 'Local', apiType: 'openai-chat', baseUrl: base, models: [] } },
+      { config: { name: 'Local', apiType: 'openai-chat', baseUrl: base, models: [], reasoningEffort: 'off' } },
       { id: 'llama', vision: true },
     )
     await run({ system: [{ text: 'sys' }], tools: [TOOL], messages: [screenshot], maxTokens: 1000 })
     expect(seen[0]!.headers.authorization).toBeUndefined()
     expect(seen[0]!.body).toMatchObject({ max_tokens: 1000 })
+    expect(seen[0]!.body).not.toHaveProperty('reasoning_effort')
     expect(JSON.stringify(seen[0]!.body.messages)).toContain('iVBORw0KGgo')
   })
 
@@ -304,6 +313,7 @@ describe('a custom provider’s turns', () => {
     expect(seen[0]!.headers['x-api-key']).toBeUndefined()
     expect(seen[0]!.headers['x-tenant']).toBe('design')
     expect(seen[0]!.body).toMatchObject({ model: 'glm-5', max_tokens: 2048 })
+    expect(seen[0]!.body).not.toHaveProperty('thinking')
   })
 
   it('sends a text-only Anthropic-compatible model no images, even inside tool results', async () => {

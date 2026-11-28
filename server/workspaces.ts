@@ -494,6 +494,17 @@ export function unknownEmailInvitesAllowed(): boolean {
   return mailerConfigured || !env.isProduction
 }
 
+/** Whether an address holds a workspace invite still waiting for it: the
+ *  pass invite-only sign-up asks for. An invite to a workspace that has
+ *  since gone counts as none. */
+export async function hasPendingInvite(email: string): Promise<boolean> {
+  const rows = await db
+    .select({ workspaceId: t.workspaceInvites.workspaceId })
+    .from(t.workspaceInvites)
+    .where(eq(t.workspaceInvites.email, email.trim().toLowerCase()))
+  return rows.some((row) => records.has(row.workspaceId))
+}
+
 /** Turn an invite into a membership: the member row and the invite's
  *  deletion land in one transaction, so a failed write leaves the invite
  *  to retry rather than a person with neither access nor an invite. */

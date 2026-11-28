@@ -76,6 +76,7 @@ const HEADER = 'tenant-secret-never-echoed'
 const provider = {
   name: 'Acme Gateway',
   apiType: 'openai-chat',
+  reasoningEffort: 'high',
   models: [
     { id: 'qwen3-coder', vision: true, maxOutputTokens: 8000 },
     { id: 'glm-5', vision: false },
@@ -115,7 +116,7 @@ it('adds a provider that runs like any other connection, without ever echoing it
   expect(account).toMatchObject({
     enabled: true,
     model: 'qwen3-coder',
-    custom: { name: 'Acme Gateway', baseUrl: base, headerNames: ['X-Tenant'], hasKey: true },
+    custom: { name: 'Acme Gateway', baseUrl: base, headerNames: ['X-Tenant'], hasKey: true, reasoningEffort: 'high' },
   })
   expect(view.default).toBe(account.kind)
   expect(view.menus[account.kind]).toEqual([

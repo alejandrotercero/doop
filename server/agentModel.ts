@@ -9,7 +9,12 @@ import Anthropic from '@anthropic-ai/sdk'
 import { withFreshToken, accountModelFor, accountVisionFor, accountWithPick, customModelFor } from './modelAccounts.ts'
 import type { AccountKind, BuiltinAccountKind, ModelAccount } from './modelAccounts.ts'
 import { customProviderFetch } from './customProviderFetch.ts'
-import { isCustomProviderKind, type CustomModel, type CustomProviderConfig } from '../shared/customProvider.ts'
+import {
+  DEFAULT_CUSTOM_REASONING_EFFORT,
+  isCustomProviderKind,
+  type CustomModel,
+  type CustomProviderConfig,
+} from '../shared/customProvider.ts'
 import { ModelAuthError, ModelUnavailableError, effortFor, runAzureTurn, runOpenAiTurn } from './openaiAgent.ts'
 import type { StopReason, TurnBlock } from './openaiAgent.ts'
 import {
@@ -286,6 +291,8 @@ export function customTurn(target: CustomTarget, model: CustomModel): AgentModel
     model: model.id,
     label: config.name,
     vision: model.vision,
+    reasoningEffort:
+      config.reasoningEffort === 'off' ? undefined : (config.reasoningEffort ?? DEFAULT_CUSTOM_REASONING_EFFORT),
     ...(config.echoReasoning ? { echoReasoning: true } : {}),
     ...(config.tokenParam ? { tokenParam: config.tokenParam } : {}),
     fetch: customProviderFetch,

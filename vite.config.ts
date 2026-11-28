@@ -47,6 +47,8 @@ export default defineConfig({
     },
   },
   server: {
+    allowedHosts: ['100.101.62.75'],
+    host: '0.0.0.0',
     port: webPort,
     /* cargo's build output is huge and, on Windows, its binaries stay locked
        while the shell runs (EBUSY); nothing under it is ever served by vite */

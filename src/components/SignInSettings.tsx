@@ -139,6 +139,17 @@ export function SignInSettings() {
         >
           <span className="text-body text-ink-soft">{t('admin.defaultWorkspaceHint')}</span>
         </CardRow>
+        <CardRow label={t('admin.inviteOnlySignup')}>
+          <Setting
+            id="invite-only-signup"
+            checked={settings.inviteOnlySignup}
+            disabled={busy}
+            onChange={(checked) => void save({ inviteOnlySignup: checked })}
+            label={t('admin.inviteOnlySignup')}
+            hint={t('admin.inviteOnlySignupHint')}
+            blocker={view.invitesReachNewAddresses ? null : t('admin.inviteOnlyNoMailer')}
+          />
+        </CardRow>
       </SettingsCard>
     </div>
   )
