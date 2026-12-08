@@ -1,0 +1,27 @@
+# Single application container, behind Coolify-managed HTTPS.
+# The native PostgreSQL instance stays outside Docker at its existing private address.
+services:
+  doop:
+    build: .
+    expose:
+      - '4400'
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      DATABASE_URL: '${DATABASE_URL:?}'
+      BETTER_AUTH_URL: 'https://doop.alejandro.at'
+      TRUSTED_ORIGINS: 'https://doop.alejandro.at'
+      BETTER_AUTH_SECRET: '${BETTER_AUTH_SECRET:?}'
+      SECRETS_ENCRYPTION_KEYS: '${SECRETS_ENCRYPTION_KEYS:?}'
+      SMTP_HOST: smtp.mx.cloudflare.net
+      SMTP_PORT: '465'
+      SMTP_SECURE: 'true'
+      SMTP_USER: api_token
+      SMTP_PASS: '${SMTP_PASS:?}'
+      EMAIL_FROM: 'Doop <welcome@doop.alejandro.at>'
+    volumes:
+      - doop-data:/app/data
+
+volumes:
+  doop-data:
