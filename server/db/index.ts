@@ -28,7 +28,18 @@ export async function initDb(): Promise<void> {
   const url = env.DATABASE_URL
   if (url) {
     const { drizzle } = await import('drizzle-orm/node-postgres')
-    db = drizzle(url, { schema })
+    const { Pool } = await import('pg')
+    const pool = new Pool({ connectionString: url })
+    /* An idle client can be dropped by the server at any time: a restart, a
+       fast shutdown, an administrator terminating the backend (`57P01`). pg
+       emits that on the pool, and with no listener an unhandled 'error' event
+       ends the process — a routine database restart took the app down. The
+       pool discards the broken client and opens a fresh one on the next
+       query, so logging it is the whole fix. */
+    pool.on('error', (error) => {
+      console.error('[db] idle client error', error)
+    })
+    db = drizzle(pool, { schema })
     const { migrate } = await import('drizzle-orm/node-postgres/migrator')
     await migrate(db, { migrationsFolder: MIGRATIONS })
   } else {
